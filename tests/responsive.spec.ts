@@ -8,6 +8,12 @@ for (const ancho of [360, 412]) {
     for (const ruta of MUESTRA) {
       test(`${ruta} sin scroll horizontal`, async ({ page }) => {
         await page.goto(ruta, { waitUntil: 'load' });
+        // 1) Lo que vive el usuario: ¿la página se deja desplazar a lo ancho? (incluye animaciones a medio camino)
+        const scrollX = await page.evaluate(() => { window.scrollTo(200, 0); const x = window.scrollX; window.scrollTo(0, 0); return x; });
+        expect(scrollX, 'la página se desplaza a lo ancho').toBe(0);
+        // 2) Estado final del diseño: AOS (fade-left/right) desplaza 100 px los elementos que aún no entran en
+        //    pantalla; eso no es un defecto de maquetación, así que se neutraliza antes de medir.
+        await page.addStyleTag({ content: '[data-aos]{opacity:1!important;transform:none!important;transition:none!important}' });
         const r = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth;
           // Elementos visibles cuyo borde derecho se sale del viewport (ignora los que están dentro de un contenedor con scroll propio)
@@ -20,10 +26,9 @@ for (const ancho of [360, 412]) {
             }
             return getComputedStyle(el).position !== 'fixed';
           }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).trim().split(/\s+/).join('.') : ''} (${Math.round(el.getBoundingClientRect().right)} px)`);
-          return { vw, sw: document.documentElement.scrollWidth, fuera };
+          return { vw, fuera };
         });
         expect(r.fuera, `elementos que se salen de ${r.vw} px`).toEqual([]);
-        expect(r.sw, 'scroll horizontal').toBeLessThanOrEqual(r.vw + 1);
       });
     }
   });
