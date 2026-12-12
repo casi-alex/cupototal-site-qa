@@ -1,0 +1,69 @@
+name: QA del sitio
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 13 * * *'   # diario 7:00 am hora del centro de México
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'URL a probar'
+        default: 'https://cupototal.com'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASE_URL: ${{ inputs.base_url || 'https://cupototal.com' }}
+
+jobs:
+  playwright:
+    name: Playwright (enlaces, SEO, rutas privadas, accesibilidad, celular)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reporte-playwright
+          path: playwright-report/
+          retention-days: 14
+
+  html:
+    name: HTML válido (html-validate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run html
+
+  lighthouse:
+    name: Lighthouse CI (umbrales)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx lhci autorun
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reportes-lighthouse
+          path: lhci-reportes/
+          retention-days: 14

@@ -1,0 +1,23 @@
+{
+  "name": "cupototal-site-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QA automatizado del sitio cupototal.com: enlaces, SEO técnico, accesibilidad, HTML válido y rendimiento.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:local": "playwright test",
+    "html": "node scripts/validar-html.mjs",
+    "lighthouse": "lhci autorun",
+    "serve": "node scripts/serve.mjs",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
+    "html-validate": "11.28.0"
+  },
+  "engines": { "node": ">=20" }
+}

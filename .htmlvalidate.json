@@ -1,0 +1,26 @@
+{
+  "extends": [
+    "html-validate:recommended"
+  ],
+  "rules": {
+    "no-inline-style": "off",
+    "no-trailing-whitespace": "off",
+    "attribute-boolean-style": "off",
+    "attribute-empty-style": "off",
+    "void-style": "off",
+    "no-raw-characters": "off",
+    "long-title": [
+      "warn",
+      {
+        "maxlength": 70
+      }
+    ],
+    "prefer-native-element": "warn",
+    "no-redundant-role": "warn",
+    "require-sri": "off",
+    "no-autoplay": "off",
+    "no-implicit-button-type": "warn",
+    "aria-label-misuse": "warn",
+    "prefer-tbody": "warn"
+  }
+}
