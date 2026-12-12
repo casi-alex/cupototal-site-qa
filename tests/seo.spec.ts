@@ -5,7 +5,7 @@ import { leer, type Meta } from './html';
 // Reglas de SEO técnico del sitio (decididas en la auditoría del 11-dic):
 // canonical absoluto = URL limpia de producción, Open Graph + Twitter completos, JSON-LD válido,
 // títulos «… en México | Cupototal» en páginas comerciales, un solo <h1>, lang="es".
-const TITULO_MAX = Number(process.env.TITULO_MAX || 70);   // aviso, no error: Google corta ~60-70 caracteres
+const TITULO_MAX = Number(process.env.TITULO_MAX || 70);   // Google corta ~60-70 caracteres
 const DESC_MIN = 70, DESC_MAX = 170;
 const sinMexico = /^\/(aviso-privacidad|terminos-condiciones|casos-de-uso\/.*)$/; // excepción documentada
 
@@ -27,7 +27,7 @@ test.describe('SEO técnico', () => {
       e(!!m.title, 'falta <title>');
       e(/Cupototal/.test(m.title ?? ''), `título sin marca: «${m.title}»`);
       if (!sinMexico.test(r)) e(/México/.test(m.title ?? ''), `título sin «México»: «${m.title}»`);
-      if ((m.title ?? '').length > TITULO_MAX) avisos.push(`${r}: título de ${m.title!.length} caracteres`);
+      e((m.title ?? '').length <= TITULO_MAX, `título de ${(m.title ?? '').length} caracteres (máx. ${TITULO_MAX})`);
       e(!!m.description, 'falta meta description');
       const d = m.description?.length ?? 0;
       if (m.description && (d < DESC_MIN || d > DESC_MAX)) avisos.push(`${r}: description de ${d} caracteres`);

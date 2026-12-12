@@ -13,12 +13,11 @@ module.exports = {
       ...(SITE_DIR ? { startServerCommand: `node scripts/serve.mjs "${SITE_DIR}" ${PORT}`, startServerReadyPattern: 'Sirviendo' } : {}),
       ...(process.env.CHROME_PATH ? { chromePath: process.env.CHROME_PATH } : {}),
       settings: { chromeFlags: '--no-sandbox --headless=new' }, // perfil móvil (predeterminado de Lighthouse)
-      // Accesibilidad en 0.85 = línea base 12-dic (portada 0.88, asistente-ia 0.86). Subir a 0.9 al corregir a11y-conocidos.json.
     },
     assert: {
       assertions: {
         'categories:performance': ['error', { minScore: 0.8, aggregationMethod: 'median-run' }],
-        'categories:accessibility': ['error', { minScore: 0.85, aggregationMethod: 'median-run' }],
+        'categories:accessibility': ['error', { minScore: 0.9, aggregationMethod: 'median-run' }],
         'categories:best-practices': ['error', { minScore: 0.9, aggregationMethod: 'median-run' }],
         'categories:seo': ['error', { minScore: 0.95, aggregationMethod: 'median-run' }],
         'largest-contentful-paint': ['warn', { maxNumericValue: 3000, aggregationMethod: 'median-run' }],

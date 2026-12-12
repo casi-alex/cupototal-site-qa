@@ -49,7 +49,7 @@ PowerShell: `$env:SITE_DIR="C:\ruta\al\sitio"; npx playwright test`
 - **SEO sobre HTML crudo**, sin ejecutar JavaScript: es lo que ven los buscadores.
 - **Servidor local que imita a Cloudflare** (`scripts/serve.mjs`): URLs limpias (`auto-trailing-slash`), 404 propia (`404-page`) y `.assetsignore`. Así el modo local detecta antes de desplegar lo mismo que producción, incluido que un respaldo quede expuesto.
 - **Línea base de accesibilidad** (`a11y-conocidos.json`): los problemas graves ya conocidos quedan documentados con su motivo y salen como aviso; **cualquier problema grave nuevo rompe el build**. Si uno se corrige, el reporte avisa para quitarlo de la base.
-- **Avisos vs errores**: título largo, description fuera de rango y problemas moderados de axe son aviso (anotación en el reporte); lo que rompe indexación, enlaces o accesibilidad grave es error.
+- **Avisos vs errores**: description fuera de rango y problemas moderados de axe son aviso (anotación en el reporte); lo que rompe indexación, enlaces, títulos o accesibilidad grave es error.
 - **Reintento único en CI** para fallas de red puntuales contra producción; local sin reintentos.
 
 ## Evidencia: ¿las pruebas detectan fallas reales?
@@ -63,18 +63,26 @@ Prueba de mutación hecha a mano sobre una copia del sitio (12-dic-2026):
 | `og:image` apunta a un archivo inexistente | `seo` → `las imágenes og:image existen` |
 | Se quita `_backup-*` de `.assetsignore` | `privado` → `/_backup-prueba/index.html responde 404` |
 
-## Hallazgos abiertos (línea base 12-dic-2026)
+## Hallazgos encontrados y corregidos (12-dic-2026)
 
-| Hallazgo | Fuente | Severidad |
-|---|---|---|
-| Contraste bajo en etiquetas `.kicker`, `.tag` y hora de burbujas de chat | axe `color-contrast` | grave |
-| Botón de tema: texto visible distinto a su `aria-label` | axe `label-content-name-mismatch` | grave |
-| Campos de la calculadora sin `<label>` | axe `label` | crítica |
-| Enlaces en párrafo distinguibles solo por color | axe `link-in-text-block` | grave |
-| Chat de ejemplo con scroll sin acceso por teclado | axe `scrollable-region-focusable` | grave |
-| `aria-label` en elementos que no lo admiten; `<tr>` sin `<tbody>`; `<button>` sin `type` | html-validate | aviso |
-| Varios títulos de más de 70 caracteres | SEO | aviso |
-| Lighthouse accesibilidad 0.86–0.88 en portada y asistente IA | Lighthouse | umbral en 0.85; subir a 0.9 al corregir |
+La primera corrida encontró problemas reales en producción. Se corrigieron en el sitio y la línea base de accesibilidad quedó **vacía**: hoy cualquier problema grave rompe el build.
+
+| Hallazgo | Fuente | Antes | Después |
+|---|---|---|---|
+| Problemas graves de accesibilidad (93 páginas × 2 temas) | axe-core | 221 nodos distintos | **0** |
+| Contraste del azul de acento sobre navy (etiquetas, cifras) | axe `color-contrast` | 3.1:1 | ≥ 4.5:1 |
+| Hora de las burbujas de chat | axe `color-contrast` | 2.8:1 | ≥ 4.5:1 |
+| Botón de tema: texto visible distinto a su `aria-label` | axe `label-content-name-mismatch` | 93 páginas | 0 |
+| Campos de la calculadora sin `<label>` | axe `label` | 2 | 0 |
+| Chats de ejemplo con scroll sin acceso por teclado | axe `scrollable-region-focusable` | 58 páginas | 0 |
+| Enlaces en párrafo distinguibles solo por color | axe `link-in-text-block` | 12 | 0 |
+| Errores de HTML (`<button>` sin `type`, `aria-label` en `<div>` sin rol, `<tr>` sin `<tbody>`) | html-validate | 168 errores | **0** |
+| Títulos de más de 70 caracteres | SEO | 15 | 0 |
+| Lighthouse accesibilidad (portada / asistente IA) | Lighthouse | 0.88 / 0.86 | 0.97 / 0.96 |
+
+Con la corrección se endurecieron los umbrales: título > 70 caracteres pasa de aviso a error, html-validate sin excepciones para esas reglas y Lighthouse accesibilidad ≥ 0.9.
+
+Un falso positivo también se corrigió en la prueba: las animaciones de entrada (AOS) desplazan elementos 100 px antes de animar; la revisión de celular ahora mide primero el scroll real y luego el diseño final.
 
 ## Estructura
 
